@@ -247,4 +247,180 @@ Specification before automation.
 Clarity before speed.
 Learning before scaling.
 
+agentforce-execution-framework/
+├── directives/                 # WHAT to build
+│   ├── README.md
+│   ├── service-agent-directive.md
+│   ├── sales-agent-directive.md
+│   └── sdr-agent-directive.md
+│
+├── execution/                  # HOW to build it
+│   ├── README.md
+│   ├── salesforce-cli-commands.md
+│   ├── apex-patterns.md
+│   └── flow-patterns.md
+│
+├── templates/                  # Reusable templates
+│   ├── PROJECT.md.template
+│   ├── REQUIREMENTS.md.template
+│   └── agentSpec.yaml.template
+│
+├── .planning/                  # Phase guides
+│   ├── 01-design/
+│   ├── 02-build/
+│   ├── 03-test/
+│   ├── 04-deploy/
+│   └── 05-observe/
+│
+├── CLAUDE.md                   # System prompt for Claude
+├── .gitignore
+├── LICENSE
+├── CHANGELOG.md
+└── README.md
+
+# Service Agent Build Directive
+
+## Goal
+Build a production-ready Agentforce Service Agent that handles common support inquiries using knowledge articles and escalates complex issues to human agents.
+
+## Inputs
+- **Client Org:** Sandbox org URL and credentials
+- **Knowledge Base:** Existing Salesforce Knowledge articles
+- **Escalation Rules:** When to transfer to human agent
+- **Success Metrics:** Resolution rate, transfer rate, customer satisfaction
+
+## Tools/Execution Steps
+Use the following execution patterns:
+
+1. **Org Authorization**
+   - execution/salesforce-cli-commands.md → "Authorize Org" section
+   
+2. **Agent Creation**
+   - execution/apex-patterns.md → "Invocable Apex Action" pattern
+   - execution/flow-patterns.md → "Record-Triggered Flow" pattern
+
+3. **Knowledge Integration**
+   - Set up Agentforce Data Library
+   - Configure retrievers for knowledge articles
+   - Ground prompt templates with RAG
+
+## Outputs
+- Configured Service Agent in Agentforce Builder
+- 3-5 topics with classifications and instructions
+- 2-3 agent actions (Flows + Prompt Templates)
+- Test results from Conversation Preview
+- Deployment to Experience Cloud site
+
+## Edge Cases
+- **No Knowledge Articles:** Create sample articles first
+- **Multi-language Support:** Configure language detection
+- **Complex Escalation Logic:** Build decision flow separately
+
+## Definition of Done
+- [ ] Agent responds to 5 test queries correctly
+- [ ] Escalation triggers at appropriate times
+- [ ] Knowledge grounding returns relevant articles
+- [ ] Human handoff works smoothly
+- [ ] Client approves agent behavior
+
+## Notes
+- Agentforce Data Library setup takes 10-30 minutes
+- Test thoroughly before deploying to production
 This is how senior Agentforce engineers work.
+
+# Salesforce CLI Commands - Execution Reference
+
+## Authorize Org
+
+### Production/Sandbox
+```bash
+sf org login web --alias client-name --set-default
+```
+
+### Scratch Org
+```bash
+sf org create scratch --definition-file config/project-scratch-def.json \
+  --alias scratch-org \
+  --set-default
+```
+
+## Retrieve Metadata
+
+### Retrieve All
+```bash
+sf project retrieve start --target-org client-name
+```
+
+### Retrieve Specific Components
+```bash
+sf project retrieve start \
+  --metadata ApexClass,Flow,CustomObject \
+  --target-org client-name
+```
+
+## Deploy to Org
+
+### Deploy All
+```bash
+sf project deploy start --target-org client-name
+```
+
+### Deploy Specific Components
+```bash
+sf project deploy start \
+  --source-dir force-app/main/default/classes \
+  --target-org client-name
+```
+
+## Generate Agent Spec
+```bash
+sf agent generate agent-spec --target-org client-name
+```
+
+## Error Handling
+If authorization fails:
+1. Check org credentials
+2. Verify IP restrictions
+3. Try `sf org login web --alias client-name` again
+```
+
+---
+
+## **🔥 YOUR REPO SHOULD HAVE:**
+
+### **Option A: Full DO/DOE Structure (Recommended)**
+
+**Why:** Gives Claude Code context on HOW to build systematically
+
+**Add these folders:**
+```
+directives/          # SOPs for building agents
+execution/           # CLI commands, Apex patterns, Flow patterns
+CLAUDE.md           # System prompt for orchestration
+```
+
+**Claude can then:**
+1. Read `directives/service-agent-directive.md`
+2. Execute steps from `execution/salesforce-cli-commands.md`
+3. Follow orchestration logic from `CLAUDE.md`
+4. Build the agent systematically
+
+---
+
+### **Option B: Hybrid (Templates + Guides)**
+
+**Why:** Simpler, ships faster, less to maintain
+
+**Keep current structure:**
+```
+templates/          # Empty doc templates
+.planning/          # Phase-by-phase guides
+docs/               # Reference documentation
+```
+
+**Add later when you have 5+ clients:**
+```
+directives/         # Client-specific build SOPs
+execution/          # Reusable execution patterns
+
+
